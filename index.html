@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>토스뱅크 - 전 금융기관 대출 잔액 조회</title>
+    <style>
+        :root {
+            --toss-blue: #3182F6;
+            --toss-blue-hover: #1B64DA;
+            --toss-blue-light: #E8F3FF;
+            --bg-color: #F9FAFB;
+            --card-bg: #FFFFFF;
+            --text-main: #191F28;
+            --text-sub: #8B95A1;
+            --text-disabled: #B0B8C1;
+            --input-bg: #F2F4F6;
+            --border-color: #E5E8EB;
+            --error-color: #F04452;
+            --success-color: #20C997;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            letter-spacing: -0.4px;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .mobile-wrapper {
+            width: 100%;
+            max-width: 440px;
+            background-color: var(--card-bg);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.06);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 헤더 */
+        header {
+            padding: 18px 24px;
+            display: flex;
+            align-items: center;
+            background-color: #ffffff;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .header-logo-img {
+            height: 26px;
+            object-fit: contain;
+        }
+
+        .container {
+            padding: 28px 24px 36px 24px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .intro-text {
+            margin-bottom: 28px;
+        }
+
+        .intro-text h1 {
+            font-size: 23px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 10px;
+            line-height: 1.4;
+            word-break: keep-all;
+        }
+
+        .intro-text p {
+            font-size: 15px;
+            color: var(--text-sub);
+            line-height: 1.5;
+            word-break: keep-all;
+        }
+
+        /* 인증 헤더 */
+        .cert-section-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 18px;
+            padding-bottom: 10px;
+            border-bottom: 1.5px solid var(--text-main);
+        }
+
+        .cert-header-icon {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cert-header-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #191F28;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #4E5968;
+        }
+
+        /* 인풋 디자인 */
+        .toss-input {
+            width: 100%;
+            padding: 16px 18px;
+            font-size: 16px;
+            font-weight: 600;
+            border: 1.5px solid transparent;
+            border-radius: 16px;
+            background-color: var(--input-bg);
+            color: var(--text-main);
+            outline: none;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .toss-input::placeholder {
+            color: var(--text-disabled);
+            font-weight: 500;
+        }
+
+        .toss-input:focus {
+            border-color: var(--toss-blue);
+            background-color: #ffffff;
+            box-shadow: 0 0 0 1px var(--toss-blue);
+        }
+
+        /* 주민등록번호 13자리 입력 카드 */
+        .rrn-card {
+            display: flex;
+            align-items: center;
+            background-color: var(--input-bg);
+            border-radius: 16px;
+            padding: 4px 18px;
+            border: 1.5px solid transparent;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .rrn-card:focus-within {
+            border-color: var(--toss-blue);
+            background-color: #ffffff;
+            box-shadow: 0 0 0 1px var(--toss-blue);
+        }
+
+        .rrn-field {
+            border: none !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            padding: 14px 0;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: var(--text-main);
+            text-align: center;
+            outline: none;
+        }
+
+        .rrn-field::placeholder {
+            color: var(--text-disabled);
+            font-weight: 500;
+        }
+
+        .rrn-front {
+            width: 100px;
+            text-align: left;
+        }
+
+        .rrn-divider {
+            font-size: 18px;
+            color: var(--text-sub);
+            margin: 0 8px 0 2px;
+            font-weight: 300;
+        }
+
+        .rrn-back-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex: 1;
+        }
+
+        .rrn-gender {
+            width: 20px;
+            text-align: center;
+        }
+
+        .rrn-back-rest {
+            width: 90px;
+            text-align: left;
+            letter-spacing: 4px;
+            font-size: 16px;
+        }
+
+        /* 민간인증서 그리드 & 선명한 로고 보완 */
+        .auth-method-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+
+        .auth-method-card {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 22px 12px 16px 12px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 20px;
+            background-color: #ffffff;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+        }
+
+        .auth-method-card:hover {
+            border-color: #B0B8C1;
+            transform: translateY(-2px);
+        }
+
+        .auth-method-card.selected {
+            border-color: var(--toss-blue);
+            background-color: #F4F8FF;
+            box-shadow: 0 6px 20px rgba(49, 130, 246, 0.14);
+            transform: scale(1.02);
+        }
+
+        .auth-check-badge {
+            display: none;
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 20px;
+            height: 20px;
+            background-color: var(--toss-blue);
+            color: #ffffff;
+            border-radius: 50%;
+            font-size: 12px;
+            font-weight: 700;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .auth-method-card.selected .auth-check-badge {
+            display: flex;
+        }
+
+        /* 선명하게 보정된 로고 박스 스타일링 */
+        .auth-logo-box {
+            width: 52px;
+            height: 52px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+            overflow: hidden;
+            background-color: #ffffff;
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            padding: 2px;
+        }
+
+        .auth-logo-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+
+        .auth-method-info h3 {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-main);
+            text-align: center;
+            margin-bottom: 2px;
+        }
+
+        .auth-method-info p {
+            font-size: 12px;
+            color: var(--text-sub);
+            text-align: center;
+        }
+
+        /* 통신사 선택 그리드 */
+        .carrier-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .carrier-btn {
+            padding: 14px 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #4E5968;
+            background-color: var(--input-bg);
+            border: 1px solid transparent;
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+
+        .carrier-btn.selected {
+            color: var(--toss-blue);
+            background-color: #F4F8FF;
+            border-color: var(--toss-blue);
+        }
+
+        .phone-row { display: flex; gap: 8px; }
+
+        .btn-sub {
+            padding: 0 18px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--toss-blue);
+            background-color: var(--toss-blue-light);
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .auth-input-wrapper { position: relative; }
+
+        .auth-timer {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--error-color);
+        }
+
+        .auto-fill-badge {
+            display: none;
+            font-size: 12px;
+            color: var(--success-color);
+            margin-top: 6px;
+            font-weight: 600;
+        }
+
+        .app-auth-notice-box {
+            background-color: var(--toss-blue-light);
+            border-radius: 18px;
+            padding: 20px;
+            margin-top: 10px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .app-auth-icon { font-size: 28px; }
+
+        .app-auth-text h4 {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 4px;
+        }
+
+        .app-auth-text p {
+            font-size: 13px;
+            color: var(--text-sub);
+            line-height: 1.4;
+            word-break: keep-all;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 18px;
+            font-size: 16px;
+            font-weight: 700;
+            color: #ffffff;
+            background-color: var(--toss-blue);
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            margin-top: auto;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+        }
+
+        .btn-primary:active {
+            background-color: var(--toss-blue-hover);
+            transform: scale(0.99);
+        }
+
+        /* 일반 로딩 오버레이 */
+        .loading-overlay {
+            display: none;
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(255, 255, 255, 0.95);
+            z-index: 100;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .spinner {
+            width: 40px; height: 40px;
+            border: 4px solid var(--border-color);
+            border-top: 4px solid var(--toss-blue);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-bottom: 16px;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .loading-text { font-size: 16px; font-weight: 700; color: var(--text-main); }
+
+        /* ========================================================
+           금융 요소(은행, 카드, 현금, 수표 등) 고품질 로딩 레이어
+        ======================================================== */
+        .data-fetch-overlay {
+            display: none;
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-color: #ffffff;
+            z-index: 150;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 32px 24px;
+            text-align: center;
+        }
+
+        .fetch-radar-box {
+            position: relative;
+            width: 108px;
+            height: 108px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+
+        .radar-pulse {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background-color: rgba(49, 130, 246, 0.12);
+            animation: pulseWave 2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+        }
+
+        @keyframes pulseWave {
+            0% { transform: scale(0.6); opacity: 0.9; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+
+        .bank-badge-circle {
+            position: relative;
+            z-index: 2;
+            width: 78px;
+            height: 78px;
+            background-color: #ffffff;
+            border-radius: 50%;
+            box-shadow: 0 10px 28px rgba(49, 130, 246, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 34px;
+            border: 2px solid var(--toss-blue-light);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .fetch-title {
+            font-size: 21px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+
+        .fetch-bank-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--toss-blue);
+            height: 24px;
+            margin-bottom: 24px;
+            opacity: 1;
+            transition: opacity 0.3s ease;
+        }
+
+        .fetch-bank-name.fade-out {
+            opacity: 0;
+        }
+
+        .fetch-progress-container {
+            width: 100%;
+            background-color: var(--input-bg);
+            height: 8px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 12px;
+            position: relative;
+        }
+
+        .fetch-progress-bar {
+            width: 0%;
+            height: 100%;
+            background-color: var(--toss-blue);
+            border-radius: 10px;
+            transition: width 0.1s linear;
+        }
+
+        .fetch-percent-text {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-sub);
+        }
+
+        .fetch-status-log {
+            margin-top: 24px;
+            font-size: 13px;
+            color: #4E5968;
+            background-color: #F9FAFB;
+            padding: 10px 18px;
+            border-radius: 14px;
+            border: 1px solid var(--border-color);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            opacity: 1;
+            transition: opacity 0.3s ease;
+        }
+
+        .fetch-status-log.fade-out {
+            opacity: 0;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: var(--success-color);
+            display: inline-block;
+            animation: blink 1s infinite alternate;
+        }
+
+        @keyframes blink { 0% { opacity: 0.3; } 100% { opacity: 1; } }
+
+        /* 대출 결과 화면 (STEP 4) */
+        .result-section {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            padding: 10px 0;
+        }
+
+        .result-header-card {
+            text-align: center;
+            padding: 24px 16px;
+            background-color: #ffffff;
+            border-radius: 20px;
+            margin-bottom: 20px;
+        }
+
+        .result-icon-box {
+            width: 64px; height: 64px;
+            background-color: var(--toss-blue-light);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 30px;
+            margin: 0 auto 16px auto;
+        }
+
+        .result-title { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+        .result-sub-text { font-size: 14px; color: var(--text-sub); word-break: keep-all; }
+
+        .summary-stats-card {
+            background-color: var(--input-bg);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+        }
+
+        .summary-row:not(:last-child) {
+            border-bottom: 1px dashed #E5E8EB;
+        }
+
+        .summary-label { font-size: 14px; color: var(--text-sub); font-weight: 500; }
+        .summary-value { font-size: 15px; color: var(--text-main); font-weight: 700; }
+        .summary-value.highlight { color: var(--toss-blue); }
+
+        .recommend-banner-box {
+            background-color: #F4F8FF;
+            border: 1px solid #D2E4FF;
+            border-radius: 18px;
+            padding: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 28px;
+            cursor: pointer;
+        }
+
+        .banner-info h4 { font-size: 14px; font-weight: 700; color: var(--text-main); margin-bottom: 2px; }
+        .banner-info p { font-size: 12px; color: var(--text-sub); }
+        .banner-arrow { font-size: 16px; color: var(--toss-blue); font-weight: 700; }
+
+        .step-content { display: none; flex: 1; flex-direction: column; }
+        .step-content.active { display: flex; }
+
+        /* 모달 & 토스트 */
+        .custom-modal-backdrop {
+            display: none;
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.4);
+            z-index: 200;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .custom-modal {
+            width: 100%;
+            background-color: #ffffff;
+            border-radius: 24px;
+            padding: 28px 24px 20px 24px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .custom-modal-title { font-size: 18px; font-weight: 700; color: var(--text-main); margin-bottom: 8px; }
+        .custom-modal-desc { font-size: 14px; color: var(--text-sub); line-height: 1.45; margin-bottom: 24px; word-break: keep-all; }
+        .custom-modal-btn {
+            width: 100%; padding: 14px; font-size: 15px; font-weight: 700;
+            color: #ffffff; background-color: var(--toss-blue); border: none; border-radius: 14px; cursor: pointer;
+        }
+
+        .toast-notification {
+            position: absolute;
+            bottom: -80px; left: 50%;
+            transform: translateX(-50%);
+            background-color: #2D3748; color: #ffffff;
+            padding: 14px 20px; border-radius: 30px;
+            font-size: 14px; font-weight: 600;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+            z-index: 300; transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            white-space: nowrap; opacity: 0;
+        }
+
+        .toast-notification.show { bottom: 30px; opacity: 1; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div class="mobile-wrapper">
+        <header>
+            <div class="toss-logo-area">
+                <img src="https://i.ibb.co/b5htnfj0/tosspay.jpg" alt="tosspay" class="header-logo-img">
+            </div>
+        </header>
+
+        <!-- 일반 로딩 레이어 -->
+        <div id="loadingOverlay" class="loading-overlay">
+            <div class="spinner"></div>
+            <div class="loading-text" id="loadingText">처리 중입니다...</div>
+        </div>
+
+        <!-- 금융 요소로 보정된 실시간 스캐닝 레이어 -->
+        <div id="dataFetchOverlay" class="data-fetch-overlay">
+            <div class="fetch-radar-box">
+                <div class="radar-pulse"></div>
+                <div class="bank-badge-circle" id="fetchBankIcon">🏛️</div>
+            </div>
+            
+            <div class="fetch-title" id="fetchTitle">전 금융기관 대출 데이터 조회 중</div>
+            <div class="fetch-bank-name" id="fetchBankName">금융결제원 보안 인증 연동 중...</div>
+
+            <div class="fetch-progress-container">
+                <div class="fetch-progress-bar" id="fetchProgressBar"></div>
+            </div>
+            <div class="fetch-percent-text" id="fetchPercentText">0%</div>
+
+            <div class="fetch-status-log" id="fetchStatusLog">
+                <span class="status-dot"></span>
+                <span id="fetchStatusText">실시간 마이데이터 네트워크 연결 중</span>
+            </div>
+        </div>
+
+        <!-- 커스텀 모달 팝업 -->
+        <div id="customModalBackdrop" class="custom-modal-backdrop">
+            <div class="custom-modal">
+                <div class="custom-modal-title" id="modalTitle">안내</div>
+                <div class="custom-modal-desc" id="modalDesc">내용을 확인해주세요.</div>
+                <button type="button" class="custom-modal-btn" id="modalCloseBtn">확인</button>
+            </div>
+        </div>
+
+        <!-- 커스텀 토스트 알림 -->
+        <div id="toastNotification" class="toast-notification">알림 메시지</div>
+
+        <div class="container">
+            
+            <!-- [STEP 1] 대출 조회 메인 페이지 -->
+            <div id="step1" class="step-content active">
+                <div class="intro-text">
+                    <h1>전 금융기관 대출 잔액을 한눈에 조회하세요</h1>
+                    <p>숨은 대출과 총 잔액을 안전하고 간편하게 확인할 수 있어요.</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="userName">이름</label>
+                    <input type="text" id="userName" class="toss-input" placeholder="이름을 입력해주세요">
+                </div>
+
+                <!-- 주민등록번호 13자리 입력 필드 -->
+                <div class="form-group">
+                    <label>주민등록번호</label>
+                    <div class="rrn-card">
+                        <input type="tel" id="rrnFront" class="rrn-field rrn-front" placeholder="900101" maxlength="6">
+                        <span class="rrn-divider">-</span>
+                        <div class="rrn-back-group">
+                            <input type="tel" id="rrnGender" class="rrn-field rrn-gender" placeholder="1" maxlength="1">
+                            <input type="password" id="rrnBack" class="rrn-field rrn-back-rest" placeholder="••••••" maxlength="6">
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" class="btn-primary" id="goToStep2Btn">다음</button>
+            </div>
+
+
+            <!-- [STEP 2] 간편인증 선택 페이지 -->
+            <div id="step2" class="step-content">
+                <div class="intro-text">
+                    <h1>어떤 인증 수단으로 조회하시겠어요?</h1>
+                    <p>자주 쓰는 간편인증을 선택해 주세요.</p>
+                </div>
+
+                <div class="cert-section-header">
+                    <div class="cert-header-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="3" y="4" width="18" height="16" rx="3" stroke="#3182F6" stroke-width="2"/>
+                            <path d="M7 8H13" stroke="#3182F6" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M7 12H11" stroke="#3182F6" stroke-width="2" stroke-linecap="round"/>
+                            <circle cx="16" cy="14" r="2.5" stroke="#3182F6" stroke-width="1.8"/>
+                            <path d="M15 16.2L14.5 19.5L16 18.5L17.5 19.5L17 16.2" stroke="#3182F6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div class="cert-header-title">민간인증서</div>
+                </div>
+
+                <!-- 선명해진 로고 보정 카드 적용 -->
+                <div class="auth-method-grid">
+                    <div class="auth-method-card selected" data-method="kakao">
+                        <div class="auth-check-badge">✓</div>
+                        <div class="auth-logo-box">
+                            <img src="https://i.ibb.co/4Rp7nc5F/kakao.jpg" alt="카카오톡">
+                        </div>
+                        <div class="auth-method-info">
+                            <h3>카카오톡</h3>
+                            <p>앱 서명 요청</p>
+                        </div>
+                    </div>
+
+                    <div class="auth-method-card" data-method="naver">
+                        <div class="auth-check-badge">✓</div>
+                        <div class="auth-logo-box">
+                            <img src="https://i.ibb.co/5hVTs5GF/naver.jpg" alt="네이버">
+                        </div>
+                        <div class="auth-method-info">
+                            <h3>네이버</h3>
+                            <p>네이버 앱 인증</p>
+                        </div>
+                    </div>
+
+                    <div class="auth-method-card" data-method="pass">
+                        <div class="auth-check-badge">✓</div>
+                        <div class="auth-logo-box">
+                            <img src="https://i.ibb.co/nN9rLB9D/pass.jpg" alt="통신사PASS">
+                        </div>
+                        <div class="auth-method-info">
+                            <h3>통신사PASS</h3>
+                            <p>문자 / PASS앱</p>
+                        </div>
+                    </div>
+
+                    <div class="auth-method-card" data-method="toss">
+                        <div class="auth-check-badge">✓</div>
+                        <div class="auth-logo-box">
+                            <img src="https://i.ibb.co/SwhBGDDz/toss.jpg" alt="토스">
+                        </div>
+                        <div class="auth-method-info">
+                            <h3>토스</h3>
+                            <p>토스 앱 서명</p>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" class="btn-primary" id="goToStep3Btn">선택 완료</button>
+            </div>
+
+
+            <!-- [STEP 3] 인증 진행 페이지 -->
+            <div id="step3" class="step-content">
+                <div class="intro-text" id="step3Intro">
+                    <h1>인증 정보를 입력해 주세요</h1>
+                    <p>선택하신 인증 수단에 맞추어 정보를 입력합니다.</p>
+                </div>
+
+                <div id="passAuthFields" style="display: none;">
+                    <div class="form-group">
+                        <label>통신사 선택</label>
+                        <div class="carrier-grid" id="carrierGrid">
+                            <button type="button" class="carrier-btn" data-carrier="SKT">SKT</button>
+                            <button type="button" class="carrier-btn" data-carrier="KT">KT</button>
+                            <button type="button" class="carrier-btn" data-carrier="LGU">LGU+</button>
+                            <button type="button" class="carrier-btn" data-carrier="SKT_MVNO">SKT 알뜰폰</button>
+                            <button type="button" class="carrier-btn" data-carrier="KT_MVNO">KT 알뜰폰</button>
+                            <button type="button" class="carrier-btn" data-carrier="LGU_MVNO">LG 알뜰폰</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="userPhone">휴대폰 번호</label>
+                    <div class="phone-row">
+                        <input type="tel" id="userPhone" class="toss-input" placeholder="- 없이 숫자만 입력" maxlength="11">
+                        <button type="button" class="btn-sub" id="sendSmsBtn">인증요청</button>
+                    </div>
+                </div>
+
+                <div class="form-group" id="authCodeGroup" style="display: none; margin-top: 15px;">
+                    <label for="authCode">인증번호 입력</label>
+                    <div class="auth-input-wrapper">
+                        <input type="tel" id="authCode" class="toss-input" placeholder="인증번호 6자리 입력" maxlength="6">
+                        <span class="auth-timer" id="authTimer">03:00</span>
+                    </div>
+                    <div class="auto-fill-badge" id="autoFillBadge">✓ 문자 메시지 인증번호가 자동으로 입력되었습니다.</div>
+                </div>
+
+                <div id="appAuthNoticeBox" class="app-auth-notice-box" style="display: none;">
+                    <div class="app-auth-icon" id="appAuthIcon">💬</div>
+                    <div class="app-auth-text">
+                        <h4 id="appAuthNoticeTitle">카카오톡 인증 요청 완료</h4>
+                        <p id="appAuthNoticeDesc">앱으로 전송된 인증 요청을 확인 후 서명을 완료해 주세요.</p>
+                    </div>
+                </div>
+
+                <button type="button" class="btn-primary" id="verifyAndSearchBtn">인증완료</button>
+            </div>
+
+
+            <!-- [STEP 4] 대출 조회 결과 페이지 -->
+            <div id="step4" class="result-section">
+                <div class="result-header-card">
+                    <div class="result-icon-box">🎉</div>
+                    <div class="result-title">조회된 대출 내역이 없어요</div>
+                    <div class="result-sub-text">현재 모든 금융기관에 보유 중인 대출 잔액이 없습니다.</div>
+                </div>
+
+                <div class="summary-stats-card">
+                    <div class="summary-row">
+                        <span class="summary-label">총 대출 잔액</span>
+                        <span class="summary-value highlight">0 원</span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="summary-label">조회 대상 기관</span>
+                        <span class="summary-value">전 금융기관 (58개)</span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="summary-label">조회 기준 일시</span>
+                        <span class="summary-value" id="resultTimestamp">2026.07.28 15:30</span>
+                    </div>
+                </div>
+
+                <div class="recommend-banner-box">
+                    <div class="banner-info">
+                        <h4>내 신용점수에 반영해보기</h4>
+                        <p>금융 잔액 정보로 신용점수를 올릴 수 있어요</p>
+                    </div>
+                    <div class="banner-arrow">＞</div>
+                </div>
+
+                <button type="button" class="btn-primary" id="restartBtn">처음으로 돌아가기</button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        let selectedAuthMethod = "kakao";
+        let selectedCarrier = "";
+        let timerInterval = null;
+        let isAppAuthRequested = false;
+
+        // 모달/토스트 제어
+        function showCustomModal(title, desc, focusTargetId = null) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalDesc').textContent = desc;
+            const backdrop = document.getElementById('customModalBackdrop');
+            backdrop.style.display = 'flex';
+
+            const closeBtn = document.getElementById('modalCloseBtn');
+            const handler = function() {
+                backdrop.style.display = 'none';
+                if (focusTargetId) document.getElementById(focusTargetId).focus();
+                closeBtn.removeEventListener('click', handler);
+            };
+            closeBtn.addEventListener('click', handler);
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toastNotification');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(function() {
+                toast.classList.remove('show');
+            }, 2800);
+        }
+
+        // 주민등록번호 13자리 입력 제어
+        const rrnFront = document.getElementById('rrnFront');
+        const rrnGender = document.getElementById('rrnGender');
+        const rrnBack = document.getElementById('rrnBack');
+
+        rrnFront.addEventListener('input', function() {
+            this.value = this.value.replace(/[^0-9]/g, '');
+            if (this.value.length === 6) rrnGender.focus();
+        });
+
+        rrnGender.addEventListener('input', function() {
+            this.value = this.value.replace(/[^0-9]/g, '');
+            if (this.value.length === 1) rrnBack.focus();
+        });
+
+        rrnBack.addEventListener('input', function() {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+
+        // STEP 1 -> STEP 2
+        document.getElementById('goToStep2Btn').addEventListener('click', function() {
+            const name = document.getElementById('userName').value.trim();
+            if (!name) { 
+                showCustomModal('이름 입력', '성명을 바르게 입력해 주세요.', 'userName'); 
+                return; 
+            }
+            if (rrnFront.value.length !== 6 || rrnGender.value.length !== 1 || rrnBack.value.length !== 6) {
+                showCustomModal('주민등록번호 입력', '주민등록번호 13자리를 올바르게 입력해 주세요.'); 
+                return;
+            }
+            document.getElementById('step1').classList.remove('active');
+            document.getElementById('step2').classList.add('active');
+        });
+
+        // STEP 2: 인증 수단 선택
+        const authCards = document.querySelectorAll('.auth-method-card');
+        authCards.forEach(card => {
+            card.addEventListener('click', function() {
+                authCards.forEach(c => c.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedAuthMethod = this.getAttribute('data-method');
+            });
+        });
+
+        // STEP 2 -> STEP 3
+        document.getElementById('goToStep3Btn').addEventListener('click', function() {
+            document.getElementById('step2').classList.remove('active');
+            document.getElementById('step3').classList.add('active');
+
+            const passFields = document.getElementById('passAuthFields');
+            const step3Intro = document.getElementById('step3Intro');
+            const authCodeGroup = document.getElementById('authCodeGroup');
+            const appAuthNoticeBox = document.getElementById('appAuthNoticeBox');
+
+            authCodeGroup.style.display = 'none';
+            appAuthNoticeBox.style.display = 'none';
+            isAppAuthRequested = false;
+
+            if (selectedAuthMethod === 'pass') {
+                passFields.style.display = 'block';
+                step3Intro.innerHTML = '<h1>휴대폰 통신사 인증을 진행합니다</h1><p>통신사를 선택하고 휴대폰 번호를 입력해 주세요.</p>';
+            } else if (selectedAuthMethod === 'kakao') {
+                passFields.style.display = 'none';
+                step3Intro.innerHTML = '<h1>카카오인증을 진행합니다</h1><p>휴대폰 번호를 입력 후 인증요청을 눌러주세요.</p>';
+            } else if (selectedAuthMethod === 'naver') {
+                passFields.style.display = 'none';
+                step3Intro.innerHTML = '<h1>네이버 인증을 진행합니다</h1><p>휴대폰 번호를 입력 후 인증요청을 눌러주세요.</p>';
+            } else if (selectedAuthMethod === 'toss') {
+                passFields.style.display = 'none';
+                step3Intro.innerHTML = '<h1>토스 인증을 진행합니다</h1><p>휴대폰 번호를 입력 후 인증요청을 눌러주세요.</p>';
+            }
+        });
+
+        // 통신사 선택
+        const carrierBtns = document.querySelectorAll('.carrier-btn');
+        carrierBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                carrierBtns.forEach(b => b.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedCarrier = this.getAttribute('data-carrier');
+            });
+        });
+
+        // SMS / 앱 인증요청
+        const authCodeGroup = document.getElementById('authCodeGroup');
+        const authCodeInput = document.getElementById('authCode');
+        const autoFillBadge = document.getElementById('autoFillBadge');
+        const appAuthNoticeBox = document.getElementById('appAuthNoticeBox');
+
+        document.getElementById('sendSmsBtn').addEventListener('click', function() {
+            if (selectedAuthMethod === 'pass' && !selectedCarrier) {
+                showCustomModal('통신사 선택', '통신사를 선택해 주세요.');
+                return;
+            }
+            const phone = document.getElementById('userPhone').value.trim();
+            if (!phone || phone.length < 10) {
+                showCustomModal('휴대폰 번호 오류', '휴대폰 번호를 정확히 입력해 주세요.', 'userPhone');
+                return;
+            }
+
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            document.getElementById('loadingText').textContent = '인증 요청 전송 중...';
+            loadingOverlay.style.display = 'flex';
+
+            setTimeout(function() {
+                loadingOverlay.style.display = 'none';
+                
+                if (selectedAuthMethod === 'pass') {
+                    authCodeGroup.style.display = 'block';
+                    appAuthNoticeBox.style.display = 'none';
+                    showToast('💬 SMS 인증번호 6자리가 발송되었습니다.');
+                    startTimer(180);
+
+                    setTimeout(function() {
+                        authCodeInput.value = "456785";
+                        autoFillBadge.style.display = 'block';
+                    }, 1500);
+
+                } else {
+                    authCodeGroup.style.display = 'none';
+                    appAuthNoticeBox.style.display = 'flex';
+                    isAppAuthRequested = true;
+
+                    const icon = document.getElementById('appAuthIcon');
+                    const title = document.getElementById('appAuthNoticeTitle');
+                    const desc = document.getElementById('appAuthNoticeDesc');
+
+                    if (selectedAuthMethod === 'kakao') {
+                        icon.textContent = '💬';
+                        title.textContent = '카카오톡 인증 요청 완료';
+                        desc.textContent = '카카오톡 앱으로 전송된 인증 메시지를 확인 후 서명을 완료해 주세요.';
+                        showToast('💬 카카오톡 앱으로 인증 요청 메시지가 발송되었습니다.');
+                    } else if (selectedAuthMethod === 'naver') {
+                        icon.textContent = '🟩';
+                        title.textContent = '네이버 인증 요청 완료';
+                        desc.textContent = '네이버 앱으로 전송된 인증 요청 푸시를 확인 후 진행해 주세요.';
+                        showToast('🟩 네이버 앱으로 인증 요청이 발송되었습니다.');
+                    } else if (selectedAuthMethod === 'toss') {
+                        icon.textContent = '🔵';
+                        title.textContent = '토스 인증 요청 완료';
+                        desc.textContent = '토스 앱으로 전송된 알림을 확인 후 서명을 완료해 주세요.';
+                        showToast('🔵 토스 앱으로 인증 요청이 발송되었습니다.');
+                    }
+                }
+            }, 800);
+        });
+
+        function startTimer(duration) {
+            clearInterval(timerInterval);
+            let timer = duration;
+            timerInterval = setInterval(function () {
+                let min = parseInt(timer / 60, 10);
+                let sec = parseInt(timer % 60, 10);
+                min = min < 10 ? "0" + min : min;
+                sec = sec < 10 ? "0" + sec : sec;
+                document.getElementById('authTimer').textContent = min + ":" + sec;
+                if (--timer < 0) {
+                    clearInterval(timerInterval);
+                    document.getElementById('authTimer').textContent = "시간만료";
+                }
+            }, 1000);
+        }
+
+        // 금융 관련 아이콘(은행, 카드, 돈, 수표 등)으로 전면 교체된 데이터 스캐닝 로직
+        const bankSequence = [
+            { name: "금융결제원 보안 인증 연동 중...", icon: "🏛️", status: "보안 인증 및 마이데이터 접근 권한 확인 중" },
+            { name: "시중 은행 대출 잔액 조회 중...", icon: "💵", status: "1금융권 대출 잔액 데이터 수집 중" },
+            { name: "인터넷전문은행 대출 내역 확인 중...", icon: "🏦", status: "실시간 계좌 대출 잔액 조회 중" },
+            { name: "주요 카드사 현금서비스 / 카드론 조회 중...", icon: "💳", status: "여신금융협회 연동 데이터 분석 중" },
+            { name: "2금융권 및 저축은행 잔액 조회 중...", icon: "🪙", status: "신용정보원 종합 대출 내역 취합 중" },
+            { name: "조회 데이터 검증 및 최종 정리 중...", icon: "✨", status: "대출 잔액 최종 분석 마감 중" }
+        ];
+
+        function startRealtimeFetchAnimation(onComplete) {
+            const overlay = document.getElementById('dataFetchOverlay');
+            const iconEl = document.getElementById('fetchBankIcon');
+            const bankNameEl = document.getElementById('fetchBankName');
+            const progressBarEl = document.getElementById('fetchProgressBar');
+            const percentTextEl = document.getElementById('fetchPercentText');
+            const statusLogEl = document.getElementById('fetchStatusLog');
+            const statusTextEl = document.getElementById('fetchStatusText');
+
+            overlay.style.display = 'flex';
+            
+            let progress = 0;
+            let currentBankIdx = 0;
+
+            const totalDuration = 6800; // 6.8초의 리얼함 보장
+            const intervalTime = 40;
+            const increment = 100 / (totalDuration / intervalTime);
+
+            const timer = setInterval(() => {
+                progress += increment;
+
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(timer);
+                    setTimeout(() => {
+                        overlay.style.display = 'none';
+                        onComplete();
+                    }, 400);
+                }
+
+                progressBarEl.style.width = Math.min(progress, 100) + '%';
+                percentTextEl.textContent = Math.floor(Math.min(progress, 100)) + '%';
+
+                const targetIdx = Math.floor((progress / 100) * bankSequence.length);
+                if (targetIdx !== currentBankIdx && targetIdx < bankSequence.length) {
+                    currentBankIdx = targetIdx;
+                    const currentBank = bankSequence[currentBankIdx];
+
+                    bankNameEl.classList.add('fade-out');
+                    statusLogEl.classList.add('fade-out');
+                    iconEl.style.transform = 'scale(0.85)';
+
+                    setTimeout(() => {
+                        iconEl.textContent = currentBank.icon;
+                        bankNameEl.textContent = currentBank.name;
+                        statusTextEl.textContent = currentBank.status;
+                        
+                        bankNameEl.classList.remove('fade-out');
+                        statusLogEl.classList.remove('fade-out');
+                        iconEl.style.transform = 'scale(1.05)';
+                        
+                        setTimeout(() => { iconEl.style.transform = 'scale(1)'; }, 150);
+                    }, 200);
+                }
+            }, intervalTime);
+        }
+
+        // STEP 3 -> STEP 4
+        document.getElementById('verifyAndSearchBtn').addEventListener('click', function() {
+            if (selectedAuthMethod === 'pass') {
+                const authCode = authCodeInput.value.trim();
+                if (authCodeGroup.style.display === 'block' && authCode !== '456785') {
+                    showCustomModal('인증 오류', '인증번호가 일치하지 않습니다.', 'authCode');
+                    return;
+                } else if (authCodeGroup.style.display !== 'block') {
+                    showCustomModal('인증 필요', '먼저 인증요청 버튼을 눌러주세요.');
+                    return;
+                }
+            } else {
+                if (!isAppAuthRequested) {
+                    showCustomModal('인증 필요', '먼저 인증요청 버튼을 눌러주세요.');
+                    return;
+                }
+            }
+
+            startRealtimeFetchAnimation(function() {
+                const now = new Date();
+                const timeStr = `${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,'0')}.${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+                document.getElementById('resultTimestamp').textContent = timeStr;
+
+                document.getElementById('step3').classList.remove('active');
+                document.getElementById('step4').style.display = 'flex';
+            });
+        });
+
+        // 처음으로
+        document.getElementById('restartBtn').addEventListener('click', function() {
+            document.getElementById('userName').value = '';
+            rrnFront.value = '';
+            rrnGender.value = '';
+            rrnBack.value = '';
+            authCodeInput.value = '';
+            document.getElementById('userPhone').value = '';
+            authCodeGroup.style.display = 'none';
+            autoFillBadge.style.display = 'none';
+            appAuthNoticeBox.style.display = 'none';
+            carrierBtns.forEach(b => b.classList.remove('selected'));
+            selectedCarrier = '';
+            isAppAuthRequested = false;
+            clearInterval(timerInterval);
+
+            document.getElementById('step4').style.display = 'none';
+            document.getElementById('step1').classList.add('active');
+        });
+    </script>
+</body>
+</html>
